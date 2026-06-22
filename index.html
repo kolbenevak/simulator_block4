@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр ИПК — Блок 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-font-smoothing:antialiased;}
+:root{
+  --navy:#2F4156;--teal:#567C8D;--sky:#C8D9E6;--beige:#F5EFEB;--white:#fff;
+  --green:#3a9c4f;--gbg:#e8f5eb;--red:#8b2222;--rbg:#fdf0f0;
+  --yellow:#d4a017;--ybg:#fdf8e8;
+  --font:'Montserrat',sans-serif;
+  --rsm:8px;--rmd:12px;--rlg:18px;--rfull:9999px;
+  --sh:0 2px 10px rgba(47,65,86,.09);--shm:0 6px 24px rgba(47,65,86,.15);
+  --tr:220ms cubic-bezier(.16,1,.3,1);
+}
+body{font-family:var(--font);font-size:15px;color:var(--navy);background:var(--white);min-height:100dvh;line-height:1.6;}
+
+/* LANDING */
+#landing{display:flex;flex-direction:column;align-items:center;padding:52px 20px 64px;min-height:100dvh;}
+.lnd-header{text-align:center;margin-bottom:44px;max-width:700px;}
+.lnd-header h1{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;color:var(--navy);margin-bottom:10px;}
+.lnd-header p{font-size:14px;color:var(--teal);max-width:58ch;margin:0 auto;}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(278px,1fr));gap:20px;max-width:960px;width:100%;}
+.sim-card{background:var(--sky);border-radius:var(--rlg);padding:26px 22px 22px;cursor:pointer;display:flex;flex-direction:column;gap:13px;box-shadow:var(--sh);transition:transform var(--tr),box-shadow var(--tr),background var(--tr);}
+.sim-card:hover{transform:translateY(-3px);box-shadow:var(--shm);background:#b8ccdc;}
+.card-top{display:flex;align-items:center;gap:14px;}
+.card-av{width:62px;height:62px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(255,255,255,.7);}
+.card-lbl .card-num{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.07em;text-transform:uppercase;}
+.card-lbl h2{font-size:15px;font-weight:700;color:var(--navy);line-height:1.3;margin-top:2px;}
+.card-meta{font-size:13px;color:var(--navy);}
+.card-meta b{font-weight:700;}
+.card-task{background:rgba(255,255,255,.52);border-radius:var(--rsm);padding:10px 14px;font-size:13px;color:var(--navy);line-height:1.5;}
+.card-task b{font-weight:700;}
+.card-btn{align-self:flex-start;background:var(--navy);color:var(--white);border:none;border-radius:var(--rfull);padding:9px 22px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:background var(--tr);margin-top:2px;}
+.card-btn:hover{background:var(--teal);}
+
+/* SIMULATOR */
+#simulator{display:none;flex-direction:column;min-height:100dvh;}
+#simulator.on{display:flex;}
+.sim-bar{background:var(--sky);padding:12px 24px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(47,65,86,.1);position:sticky;top:0;z-index:10;flex-wrap:wrap;}
+.back-btn{background:none;border:none;font-family:var(--font);font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;display:flex;align-items:center;gap:5px;padding:5px 10px 5px 0;transition:color var(--tr);}
+.back-btn:hover{color:var(--navy);}
+.back-btn svg{width:15px;height:15px;}
+.bar-title{font-size:14px;font-weight:700;color:var(--navy);flex:1;}
+.prog-wrap{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.prog-dot{width:32px;height:8px;border-radius:4px;background:rgba(47,65,86,.15);transition:background var(--tr);}
+.prog-dot.g{background:var(--green);}
+.prog-dot.r{background:var(--red);}
+.prog-dot.y{background:var(--yellow);}
+.mood{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;flex-shrink:0;transition:background var(--tr);}
+.mood.g{background:var(--green);}
+.mood.y{background:var(--yellow);}
+.mood.r{background:var(--red);}
+
+/* OFFICE BG */
+.sim-main{flex:1;background:#e8edf2 url("https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=60") center/cover no-repeat;display:flex;flex-direction:column;padding:28px 20px 110px;position:relative;}
+.sim-main::before{content:'';position:absolute;inset:0;background:rgba(232,237,242,.75);}
+.sim-main>*{position:relative;z-index:1;}
+.dialog-area{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+
+/* ALEXEY HINT */
+.al-hint{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.92);border-radius:var(--rmd);padding:16px;box-shadow:var(--sh);border-left:3px solid var(--navy);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;}
+.al-hint.vis{opacity:1;transform:none;}
+.al-av{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.al-body{font-size:13px;color:var(--navy);line-height:1.6;}
+.al-name{font-weight:700;font-size:12px;margin-bottom:4px;color:var(--teal);text-transform:uppercase;letter-spacing:.05em;}
+
+/* STEP LABEL */
+.step-lbl{text-align:center;font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.06em;text-transform:uppercase;}
+
+/* CANDIDATE */
+.cand-msg{display:flex;justify-content:flex-end;align-items:flex-start;gap:12px;opacity:0;transform:translateX(12px);transition:opacity .35s .1s,transform .35s .1s;}
+.cand-msg.vis{opacity:1;transform:none;}
+.cand-bubble{background:white;border-radius:16px 4px 16px 16px;padding:14px 16px;max-width:75%;font-size:14px;line-height:1.6;color:var(--navy);box-shadow:var(--sh);}
+.cand-av{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+
+/* ANSWERS */
+.answers-area{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid rgba(47,65,86,.1);padding:14px 20px 20px;display:flex;flex-direction:column;gap:8px;z-index:20;backdrop-filter:blur(8px);transition:opacity .3s;}
+.ans-lbl{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;}
+.ans-list{display:flex;flex-direction:column;gap:6px;max-width:720px;margin:0 auto;width:100%;}
+.ans-btn{background:var(--beige);border:none;border-radius:var(--rmd);padding:11px 16px;font-family:var(--font);font-size:13px;font-weight:500;color:var(--navy);cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;line-height:1.4;transition:background var(--tr),transform var(--tr),box-shadow var(--tr);}
+.ans-btn:hover{background:var(--sky);box-shadow:var(--sh);}
+.ans-btn:active{transform:scale(.99);}
+.ans-btn .num{width:22px;height:22px;border-radius:50%;background:rgba(47,65,86,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+
+/* FEEDBACK OVERLAY */
+.fb-overlay{position:fixed;inset:0;background:rgba(47,65,86,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s;pointer-events:none;}
+.fb-overlay.vis{opacity:1;pointer-events:all;}
+.fb-card{background:white;border-radius:var(--rlg);padding:28px 24px;max-width:520px;width:100%;box-shadow:var(--shm);display:flex;flex-direction:column;gap:16px;transform:scale(.95) translateY(8px);transition:transform .3s;}
+.fb-overlay.vis .fb-card{transform:scale(1) translateY(0);}
+.fb-header{display:flex;gap:14px;align-items:flex-start;}
+.fb-al{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;}
+.fb-al img{width:48px;height:48px;border-radius:50%;object-fit:cover;}
+.fb-al span{font-size:11px;font-weight:600;color:var(--teal);}
+.fb-result{display:flex;flex-direction:column;gap:6px;flex:1;}
+.fb-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:var(--rfull);width:fit-content;}
+.fb-tag.ok{background:var(--gbg);color:var(--green);}
+.fb-tag.err{background:var(--rbg);color:var(--red);}
+.fb-tag.warn{background:var(--ybg);color:var(--yellow);}
+.fb-tag svg{width:13px;height:13px;}
+.fb-chosen{font-size:13px;font-weight:600;color:var(--navy);line-height:1.4;}
+.fb-text{font-size:14px;color:var(--navy);line-height:1.6;}
+.fb-actions{display:flex;flex-direction:column;gap:8px;}
+.fb-next{background:var(--navy);color:white;border:none;border-radius:var(--rfull);padding:12px 24px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:background var(--tr);text-align:center;}
+.fb-next:hover{background:var(--teal);}
+.fb-retry{background:none;border:2px solid var(--sky);border-radius:var(--rfull);padding:10px 24px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;color:var(--teal);transition:border-color var(--tr),color var(--tr);text-align:center;}
+.fb-retry:hover{border-color:var(--teal);color:var(--navy);}
+
+/* RESULT */
+#result-screen{display:none;flex-direction:column;align-items:center;padding:60px 20px;min-height:100dvh;background:var(--white);}
+#result-screen.on{display:flex;}
+.res-inner{max-width:560px;width:100%;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center;}
+.res-title{font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;color:var(--navy);}
+.res-sub{font-size:14px;color:var(--teal);max-width:50ch;}
+.res-score{font-size:34px;font-weight:700;color:var(--navy);}
+.res-score span{font-size:16px;font-weight:400;color:var(--teal);}
+.res-card{background:var(--sky);border-radius:var(--rlg);padding:22px;width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;}
+.res-card h3{font-size:14px;font-weight:700;color:var(--navy);}
+.res-card ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:5px;}
+.res-card li{font-size:13px;color:var(--navy);padding-left:16px;position:relative;line-height:1.5;}
+.res-card li::before{content:"—";position:absolute;left:0;color:var(--teal);}
+.res-key{background:rgba(47,65,86,.06);border-radius:var(--rmd);padding:14px 16px;font-size:13px;font-style:italic;color:var(--navy);line-height:1.65;border-left:3px solid var(--navy);text-align:left;width:100%;}
+.res-key b{font-style:normal;font-weight:700;}
+.res-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.rbp{background:var(--navy);color:white;border:none;border-radius:var(--rfull);padding:11px 26px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:background var(--tr);}
+.rbp:hover{background:var(--teal);}
+.rbs{background:var(--sky);border:none;border-radius:var(--rfull);padding:11px 26px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;color:var(--navy);transition:background var(--tr);}
+.rbs:hover{background:#b8ccdc;}
+
+@media(max-width:600px){
+  .sim-bar{padding:10px 14px;gap:8px;}
+  .cand-bubble{max-width:90%;}
+  .sim-main{padding:18px 12px 110px;}
+  .answers-area{padding:10px 12px 16px;}
+  .ans-btn{font-size:12.5px;}
+  .fb-card{padding:20px 16px;}
+}
+</style>
+</head>
+<body>
+
+<div id="landing">
+  <div class="lnd-header">
+    <h1>Тренажёр поведенческого интервью — Блок 4</h1>
+    <p>Три симулятора с новыми должностями и компетенциями. Отработайте работу с разными типами кандидатов в формате диалога.</p>
+  </div>
+  <div class="sim-grid" id="sim-grid"></div>
+</div>
+
+<div id="simulator">
+  <div class="sim-bar">
+    <button class="back-btn" onclick="toLanding()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 3L5 8l5 5"/></svg>
+      К выбору
+    </button>
+    <div class="bar-title" id="bar-title"></div>
+    <div class="prog-wrap" id="prog-wrap">
+      <div id="prog-dots"></div>
+      <div class="mood g" id="mood">+</div>
+    </div>
+  </div>
+  <div class="sim-main">
+    <div class="dialog-area" id="dialog-area"></div>
+  </div>
+  <div class="answers-area" id="answers-area">
+    <div class="ans-lbl">Ваш ответ</div>
+    <div class="ans-list" id="ans-list"></div>
+  </div>
+</div>
+
+<div class="fb-overlay" id="fb-overlay">
+  <div class="fb-card">
+    <div class="fb-header">
+      <div class="fb-al">
+        <img src="https://i.imgur.com/LzAv5VT.jpeg" alt="Алексей">
+        <span>Алексей</span>
+      </div>
+      <div class="fb-result">
+        <div class="fb-tag" id="fb-tag"></div>
+        <div class="fb-chosen" id="fb-chosen"></div>
+      </div>
+    </div>
+    <div class="fb-text" id="fb-text"></div>
+    <div class="fb-actions" id="fb-actions"></div>
+  </div>
+</div>
+
+<div id="result-screen">
+  <div class="res-inner">
+    <div class="res-title" id="res-title"></div>
+    <div class="res-sub" id="res-sub"></div>
+    <div class="res-score"><span id="res-score-val">0</span> <span>/ 4 верных</span></div>
+    <div class="res-card">
+      <h3>Что вы сделали правильно</h3>
+      <ul id="res-correct-list"></ul>
+    </div>
+    <div class="res-key" id="res-key"></div>
+    <div class="res-btns">
+      <button class="rbs" onclick="restartSim()">Пройти снова</button>
+      <button class="rbp" onclick="toLanding()">К другим симуляторам</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALEXEY = "https://i.imgur.com/LzAv5VT.jpeg";
+const CAV = [
+  "https://i.imgur.com/NSSoTKb.jpeg",
+  "https://i.imgur.com/5oTX7w6.jpeg",
+  "https://i.imgur.com/dcAPk5U.jpeg"
+];
+
+const SIMS = [
+  {
+    num:"Симулятор 1",
+    title:"Кандидат уходит от ответа",
+    post:"Руководитель отдела маркетинга",
+    comp:"Стратегическое мышление",
+    task:"Удержать структуру ИПК и получить поведенческие данные, не скатываясь в конфликт.",
+    resultTitle:"Симулятор 1 завершён",
+    resultSub:"Кандидат — руководитель отдела маркетинга. Компетенция: стратегическое мышление.",
+    correctItems:[
+      "Не приняли общие слова за поведенческий ответ",
+      "Задали открытый вопрос без подсказок",
+      "Последовательно прошли все этапы: S → T → A → R",
+      "Нейтрально завершили блок и зафиксировали результат"
+    ],
+    key:"Кандидат, уходящий от ответа, не обязательно скрывает что-то. Часто он просто не привык к формату поведенческого интервью. Чем настойчивее, но нейтральнее вы возвращаете его к конкретике — тем больше реальных данных получаете.",
+    steps:[
+      {
+        hint:"Помните первый этап ИПК — установка контакта уже позади. Сейчас вы на этапе сбора данных. Задача — получить конкретный поведенческий пример по компетенции. Реагируйте нейтрально: не давите, не соглашайтесь с общими словами.",
+        candidate:"Стратегическое мышление для меня — это умение видеть картину целиком. Я всегда стараюсь смотреть на несколько шагов вперёд, анализировать рынок, конкурентов, тренды. Это то, что отличает хорошего маркетолога от просто исполнителя.",
+        answers:[
+          {text:"Значит, вы всегда заранее предвидите изменения на рынке?",correct:false,cls:"err",fb:"Кандидат согласился и продолжил давать общие слова. Это произошло потому, что вы задали наводящий вопрос — подсказали желаемый ответ."},
+          {text:"Можете привести пример, когда вам пришлось принимать стратегическое решение?",correct:true,cls:"ok",fb:"Отлично. Вы задали открытый вопрос и не оценили предыдущий ответ. Кандидат начал вспоминать реальный пример, хотя ситуация (S) пока размыта. Ваша задача — помочь ему детализировать историю."},
+          {text:"Понятно, это важные принципы. Давайте перейдём к следующей компетенции.",correct:false,cls:"err",fb:"Вы приняли общие слова за ответ и не получили ни одного поведенческого факта. Данных для оценки компетенции нет."},
+          {text:"То есть вы хотите сказать, что никогда не ошибались в стратегических решениях?",correct:false,cls:"err",fb:"Кандидат ушёл в защиту и начал оправдываться. Ваша реплика прозвучала как сомнение и вызов."}
+        ]
+      },
+      {
+        hint:"Хорошо. Кандидат начал рассказывать, но ситуация (S) ещё размыта — нет чёткого контекста. Ваша задача на этом шаге: уточнить ситуацию, не перескакивая к действиям.",
+        candidate:"Ну... был такой момент, в прошлом году, кажется. Мы запускали новый продукт, и я понял, что стратегия неверная. Рынок менялся, а мы продолжали работать по старой схеме. Я предложил пересмотреть подход.",
+        answers:[
+          {text:"Какие именно события заставили вас усомниться в текущей стратегии?",correct:true,cls:"ok",fb:"Отлично. Вы уточняете ситуацию (S) и просите конкретику — что именно кандидат наблюдал. Кандидат начинает давать факты: данные, цифры, наблюдения."},
+          {text:"И что вы сделали дальше?",correct:false,cls:"warn",fb:"Вы слишком рано перешли к действиям (A), не прояснив ситуацию. Кандидат рассказал о действиях размыто: «предложил», «обсудил». Поведенческих данных нет."},
+          {text:"То есть вся команда работала неправильно, и только вы это заметили?",correct:false,cls:"err",fb:"Кандидат занял защитную позицию и начал смягчать: «ну, не только я». Ваша реплика прозвучала как обвинение коллег и вызвала сопротивление."},
+          {text:"А каков был бюджет этого продукта?",correct:false,cls:"err",fb:"Кандидат назвал цифру, но это не поведенческие данные. Вопрос о бюджете не помогает оценить стратегическое мышление."}
+        ]
+      },
+      {
+        hint:"Ситуация (S) и задача (T) теперь понятны. Вы на этапе уточнения действий (A). Цель — узнать, что конкретно делал кандидат лично, а не команда в целом.",
+        candidate:"Я увидел данные по конкурентам — их доля росла, а наша стагнировала три месяца подряд. Плюс NPS клиентов падал. Тогда я подготовил аналитику и вынес на обсуждение с директором три сценария развития.",
+        answers:[
+          {text:"Опишите процесс от сбора данных до встречи с директором.",correct:true,cls:"ok",fb:"Отлично! Конкретные пошаговые действия. Кандидат говорит от первого лица: «я собрал», «я сравнил», «я предложил». Это подтверждение поведенческого индикатора — самостоятельная диагностика ситуации."},
+          {text:"Это была ваша инициатива или вас попросил директор?",correct:false,cls:"warn",fb:"Кандидат начал оправдываться и уточнять детали инициативы, уйдя от описания самих действий. Вопрос прозвучал как сомнение в авторстве."},
+          {text:"И директор согласился с вашим предложением?",correct:false,cls:"warn",fb:"Вы перескочили к результату (R), пропустив действия (A). Кандидат рассказал о реакции директора, но не о своих конкретных шагах."},
+          {text:"Хорошо, это понятно. Давайте поговорим о другом примере.",correct:false,cls:"err",fb:"Вы получили частичные данные и ушли. Результат (R) не зафиксирован — оценить компетенцию по этому примеру невозможно."}
+        ]
+      },
+      {
+        hint:"Отлично. Вы собрали данные по S, T и A. Теперь нужно зафиксировать результат (R) и корректно завершить блок. Не давайте оценок — только нейтральное завершение.",
+        candidate:"Я лично собрал данные из трёх источников: CRM, аналитика конкурентов и NPS-опрос. Сделал сводную таблицу, написал аналитическую записку на двух страницах с тремя сценариями и рисками каждого. Вынес на встречу с директором.",
+        answers:[
+          {text:"Понял. Следующий вопрос.",correct:false,cls:"err",fb:"Вы не зафиксировали R — неизвестно, что в итоге произошло. STAR-цикл не завершён, данные для оценки компетенции неполные."},
+          {text:"Очень хорошо, вы молодец, что взяли инициативу на себя!",correct:false,cls:"err",fb:"Кандидат расслабился и стал давать менее точные ответы. Положительная оценка в процессе интервью снижает качество дальнейших данных."},
+          {text:"Наконец-то конкретный пример, спасибо.",correct:false,cls:"warn",fb:"Кандидат почувствовал, что предыдущие ответы были плохими, и начал оправдываться. Ваш комментарий прозвучал как скрытая оценка."},
+          {text:"К чему привело это решение?",correct:true,cls:"ok",fb:"Отлично. Нейтральный вопрос на результат (R). Кандидат дал измеримый итог: какое решение приняли, что изменилось в показателях. У вас теперь полный STAR-ответ."}
+        ]
+      }
+    ]
+  },
+  {
+    num:"Симулятор 2",
+    title:"Кандидат нервничает",
+    post:"Финансовый аналитик",
+    comp:"Аналитическое мышление",
+    task:"Снизить тревогу кандидата, создать безопасную атмосферу и получить поведенческие данные.",
+    resultTitle:"Симулятор 2 завершён",
+    resultSub:"Кандидат — финансовый аналитик. Компетенция: аналитическое мышление.",
+    correctItems:[
+      "Снизили тревогу в начале — дали время и выбор",
+      "Игнорировали извинения, не акцентировали внимание на тревоге",
+      "Структурировали вопросы — помогли кандидату организовать ответ",
+      "Нейтрально завершили блок, зафиксировав результат"
+    ],
+    key:"Нервозность кандидата — это не его слабость и не ваша проблема. Это сигнал: человек не привык к формату. Чем безопаснее атмосфера, которую вы создаёте, тем более конкретными и честными будут его ответы.",
+    steps:[
+      {
+        hint:"Помните: чем больше кандидат нервничает, тем менее конкретны его ответы. На этом шаге сначала — безопасность, потом — данные. Ваша задача: снизить тревогу, не усугубляя её давлением или жалостью.",
+        candidate:"Здравствуйте! Ой, ну... вообще, я, наверное, могу рассказать про аналитику... У нас было много задач... Извините, я немного нервничаю. Не знаю, с чего начать. В компании были разные проекты, все сложные...",
+        answers:[
+          {text:"Не переживайте, у нас достаточно времени. Вспомните любой проект, который считаете показательным.",correct:true,cls:"ok",fb:"Кандидат начал успокаиваться. Появилась конкретная ситуация, но он всё ещё сбивается. Ваша задача — игнорировать извинения и мягко структурировать его рассказ."},
+          {text:"Давайте конкретнее. Выберите один случай и расскажите о нём чётко.",correct:false,cls:"err",fb:"Кандидат ещё больше напрягся. Слово «чётко» прозвучало как требование, которому он сейчас не может соответствовать."},
+          {text:"Понятно, давайте перейдём к другому вопросу, если этот сложен.",correct:false,cls:"err",fb:"Кандидат растерялся ещё больше — он воспринял это как подтверждение, что его ответы плохие. Вы ушли от компетенции, не получив данных."},
+          {text:"Вы ведь работали со сложными аналитическими задачами, да?",correct:false,cls:"err",fb:"Односложное «да». Поведенческих данных нет. Наводящий вопрос не снизил тревогу и не помог получить пример."}
+        ]
+      },
+      {
+        hint:"Хорошо. Кандидат немного успокоился и назвал ситуацию. Сейчас он всё ещё может извиняться и сбиваться — игнорируйте это. Ваша задача: уточнить задачу (T), не акцентируя внимание на его тревоге.",
+        candidate:"Спасибо... Ну, наверное, могу рассказать про один проект. Нам нужно было понять, почему падает маржинальность по одному из направлений. Это было... кажется, в третьем квартале. Извините, точную дату не помню.",
+        answers:[
+          {text:"А какой был бюджет этого направления?",correct:false,cls:"err",fb:"Кандидат назвал цифру, но это не поведенческие данные. Вопрос о бюджете не помогает оценить аналитическое мышление."},
+          {text:"Я вижу, что вы нервничаете — давайте сделаем паузу, выпейте воды.",correct:false,cls:"err",fb:"Кандидат ещё больше сосредоточился на своей тревоге. Когда вы акцентируете внимание на нервозности — она усиливается."},
+          {text:"Даты не принципиальны. Опишите, какую именно задачу вам нужно было решить?",correct:true,cls:"ok",fb:"Отлично. Вы проигнорировали извинение и перевели фокус на задачу (T). Кандидат начинает говорить увереннее и конкретнее."},
+          {text:"Вы ведь справились с этой задачей в итоге, да?",correct:false,cls:"err",fb:"Кандидат согласился, но никаких данных не дал. Вы перескочили к результату, пропустив действия."}
+        ]
+      },
+      {
+        hint:"Ситуация и задача понятны. Теперь вам нужны действия (A). Кандидат уже говорит увереннее — структурированный вопрос поможет ему пошагово описать, что он делал.",
+        candidate:"Мне нужно было самостоятельно разобраться в причинах. Данные были разрозненные — в трёх разных системах. Я должен был свести их, найти аномалии и дать рекомендации финансовому директору.",
+        answers:[
+          {text:"Опишите алгоритм ваших действий.",correct:true,cls:"ok",fb:"Отлично! Конкретные пошаговые действия. Кандидат говорит всё увереннее, потому что структура вашего вопроса помогла ему структурировать ответ. Поведенческие данные получены."},
+          {text:"Говорите медленнее, я не успеваю за вами записывать.",correct:false,cls:"err",fb:"Кандидат снова начал сбиваться и извиняться. Комментарий о темпе вернул его в состояние тревоги."},
+          {text:"Вы ведь использовали Excel или SQL для анализа, да?",correct:false,cls:"err",fb:"Кандидат ответил «да, SQL». Это не поведенческие данные — вы подсказали инструмент."},
+          {text:"А что получилось в итоге?",correct:false,cls:"warn",fb:"Вы перескочили к результату (R), пропустив действия (A). Кандидат дал результат, но неизвестно, как именно он к нему пришёл."}
+        ]
+      },
+      {
+        hint:"Отлично — S, T, A зафиксированы. Осталось получить результат (R) и нейтрально завершить блок. Не комментируйте тревогу кандидата — просто двигайтесь дальше.",
+        candidate:"Сначала я выгрузил данные из всех трёх систем в единую таблицу. Потом нашёл расхождение: в одном сегменте себестоимость росла, а это нигде не отражалось в отчётах. Построил динамику за 12 месяцев, сделал визуализацию и написал резюме на одну страницу.",
+        answers:[
+          {text:"Какое решение принял финдиректор на основе вашей аналитики? Как это повлияло на показатели?",correct:true,cls:"ok",fb:"Отлично. Короткий, нейтральный вопрос на результат (R). Кандидат дал полный STAR-ответ с измеримым итогом. Вы не прокомментировали его тревогу — просто довели разговор до конца."},
+          {text:"Отлично! Я вижу, что вы справились с волнением — теперь рассказываете гораздо лучше.",correct:false,cls:"err",fb:"Кандидат снова сосредоточился на своём состоянии и стал менее точным. Комментарий о тревоге вернул его к ней."},
+          {text:"Спасибо, это было подробно. Переходим к следующей компетенции.",correct:false,cls:"err",fb:"Вы не зафиксировали R — непонятно, к чему привёл анализ. STAR-цикл не завершён."},
+          {text:"Понятно. Следующий вопрос.",correct:false,cls:"err",fb:"STAR-цикл не завершён. Оценить компетенцию по неполным данным невозможно."}
+        ]
+      }
+    ]
+  },
+  {
+    num:"Симулятор 3",
+    title:"Социально желательные ответы",
+    post:"Директор по развитию",
+    comp:"Влияние и убеждение",
+    task:"Распознать социально желательные ответы и перевести разговор от теории к практике.",
+    resultTitle:"Симулятор 3 завершён",
+    resultSub:"Кандидат — директор по развитию. Компетенция: влияние и убеждение.",
+    correctItems:[
+      "Не приняли теорию за поведенческий ответ",
+      "Не давали оценок в процессе интервью",
+      "Задавали структурированные уточняющие вопросы без подсказок",
+      "Следили: кандидат говорит «я», а не «мы»"
+    ],
+    key:"Социально желательный ответ — это не ложь. Кандидат говорит то, что, по его мнению, вы хотите услышать. Чем нейтральнее вы реагируете на теорию и настойчивее запрашиваете конкретику — тем быстрее он понимает, что эта стратегия не работает.",
+    steps:[
+      {
+        hint:"Помните: социально желательный ответ — это всегда теория и общие слова. Ваша задача — не поймать кандидата на лжи, а настойчиво, но нейтрально возвращать его к конкретным примерам.",
+        candidate:"Влияние без полномочий — это ключевая компетенция для любого директора. Я всегда выстраиваю отношения на основе доверия и аргументации. Важно понимать мотивацию стейкхолдеров и работать с их интересами, а не просто давить авторитетом.",
+        answers:[
+          {text:"То есть вы считаете, что всегда добивались своего через убеждение, а не давление?",correct:false,cls:"err",fb:"Кандидат ушёл в ещё большую абстракцию. Ваша реплика прозвучала как скрытый вызов — он начал защищаться теорией."},
+          {text:"Приведите пример из вашего опыта: когда вам приходилось убеждать коллег или партнёров?",correct:true,cls:"ok",fb:"Кандидат начал вспоминать реальный пример, хотя пока ситуация (S) размыта. Вы не дали оценки его ответу и спокойно запросили конкретику. Ваша задача — не дать ему снова уйти в теорию."},
+          {text:"Хорошо, это правильные принципы. Давайте перейдём к другому вопросу.",correct:false,cls:"err",fb:"Вы приняли теорию за ответ. Поведенческих данных нет — оценить компетенцию невозможно."},
+          {text:"Вы ведь умеете работать со сложными стейкхолдерами, да?",correct:false,cls:"err",fb:"Односложное «да». Вы подсказали ответ. Поведенческих данных нет."}
+        ]
+      },
+      {
+        hint:"Хорошо, ситуация обозначена, но очень размыто. Ваша задача: уточнить контекст (S) и задачу (T). Не переходите к действиям, пока не понятна конкретная ситуация.",
+        candidate:"Ну... был один случай, в прошлом году. Нужно было согласовать новую стратегию с советом директоров. Часть из них была настроена скептически. Это было непросто.",
+        answers:[
+          {text:"Как вы считали это сопротивление?",correct:true,cls:"ok",fb:"Отлично! Появилась конкретика: когда именно, что именно кандидат наблюдал. Опытный кандидат начал давать факты вместо обобщений."},
+          {text:"И что вы сделали?",correct:false,cls:"warn",fb:"Действия размыты: «поговорил», «объяснил», «убедил». Вы перешли к A, не прояснив S. Конкретных данных нет."},
+          {text:"А сколько человек было в совете директоров?",correct:false,cls:"err",fb:"Кандидат назвал цифру. Это не поведенческие данные — количество участников не помогает оценить компетенцию."},
+          {text:"Вы ведь заранее подготовились к этому разговору, да?",correct:false,cls:"err",fb:"Односложное «да, конечно». Вы снова подсказали ответ. Поведенческих данных нет."}
+        ]
+      },
+      {
+        hint:"Ситуация (S) теперь понятна. Переходите к действиям (A). Следите за тем, чтобы кандидат говорил «я», а не «мы» или «команда».",
+        candidate:"За три дня до встречи я поговорил с каждым скептически настроенным директором отдельно. Я спрашивал, какие у них конкретные опасения. Двое беспокоились о рисках, один — о бюджете.",
+        answers:[
+          {text:"Что вы изменили в презентации?",correct:true,cls:"ok",fb:"Отлично! Конкретные пошаговые действия от первого лица. Кандидат перешёл от теории к реальным фактам — структура вашего вопроса не оставила ему пространства для обобщений."},
+          {text:"И что вы им ответили?",correct:false,cls:"warn",fb:"Действия размыты: «объяснил», «показал данные». Вопрос «что ответили» слишком широкий — кандидат снова ушёл в пересказ."},
+          {text:"Вы ведь подготовили презентацию для встречи, да?",correct:false,cls:"err",fb:"«Да, конечно». Вы снова подсказали конкретный инструмент. Поведенческих данных нет."},
+          {text:"А руководство поддерживало вас в этом?",correct:false,cls:"warn",fb:"Кандидат рассказал о поддержке руководства, но не о своих конкретных действиях."}
+        ]
+      },
+      {
+        hint:"S, T, A зафиксированы. Получите результат (R) и нейтрально завершите блок. Не давайте оценок — ни позитивных, ни негативных.",
+        candidate:"Я переработал презентацию: добавил отдельный слайд по рискам с митигацией, по бюджету — сравнение трёх сценариев. На встрече начал именно с их опасений, а не со своей позиции. Двое из троих скептиков проголосовали «за» после обсуждения.",
+        answers:[
+          {text:"Как голосовали члены совета? Какие последствия были у принятого решения?",correct:true,cls:"ok",fb:"Отлично. Короткий, нейтральный вопрос на результат (R). Кандидат дал полный STAR-ответ с измеримым итогом. Вы не оценивали его ответы в процессе — кандидат не отвлекался на вашу реакцию."},
+          {text:"Отлично, это очень хороший пример стратегического влияния!",correct:false,cls:"err",fb:"Кандидат расслабился и стал менее точным в следующих ответах. Положительная оценка в процессе интервью снижает качество данных."},
+          {text:"Вот видите, когда рассказываете конкретно — сразу понятно, что вы умеете влиять.",correct:false,cls:"err",fb:"Кандидат почувствовал скрытую критику предыдущих ответов. Ваш комментарий прозвучал как оценка, а не нейтральное завершение."},
+          {text:"Понял. Переходим дальше.",correct:false,cls:"err",fb:"STAR-цикл не завершён — результат не зафиксирован. Оценить компетенцию по неполным данным невозможно."}
+        ]
+      }
+    ]
+  }
+];
+
+// Render landing cards
+const grid = document.getElementById('sim-grid');
+SIMS.forEach((s,i)=>{
+  const c=document.createElement('div');
+  c.className='sim-card';
+  c.onclick=()=>startSim(i);
+  c.innerHTML=`
+    <div class="card-top">
+      <img class="card-av" src="${CAV[i]}" alt="">
+      <div class="card-lbl"><div class="card-num">${s.num}</div><h2>${s.title}</h2></div>
+    </div>
+    <div class="card-meta"><b>Должность:</b> ${s.post}</div>
+    <div class="card-meta"><b>Компетенция:</b> ${s.comp}</div>
+    <div class="card-task"><b>Задача:</b> ${s.task}</div>
+    <button class="card-btn" onclick="event.stopPropagation();startSim(${i})">Начать</button>`;
+  grid.appendChild(c);
+});
+
+let curSim=0, curStep=0, correctCount=0, stepsCompleted=[];
+
+function toLanding(){
+  document.getElementById('landing').style.display='flex';
+  document.getElementById('simulator').className='';document.getElementById('simulator').style.display='none';
+  document.getElementById('result-screen').className='';document.getElementById('result-screen').style.display='none';
+}
+function startSim(idx){
+  curSim=idx; curStep=0; correctCount=0; stepsCompleted=[];
+  document.getElementById('landing').style.display='none';
+  document.getElementById('result-screen').className='';document.getElementById('result-screen').style.display='none';
+  const s=document.getElementById('simulator');s.style.display='flex';s.className='on';
+  document.getElementById('bar-title').textContent=SIMS[idx].num+': '+SIMS[idx].title;
+  renderStep();
+}
+function restartSim(){startSim(curSim);}
+
+function renderStep(){
+  const sim=SIMS[curSim];
+  if(curStep>=sim.steps.length) return;
+  const step=sim.steps[curStep];
+  const dotsEl=document.getElementById('prog-dots');
+  dotsEl.innerHTML='';
+  dotsEl.style.display='flex';dotsEl.style.gap='5px';
+  sim.steps.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='prog-dot'+(i<stepsCompleted.length?(stepsCompleted[i]?' g':' r'):(i===curStep?' y':''));
+    dotsEl.appendChild(d);
+  });
+  const mood=document.getElementById('mood');
+  const r=correctCount/Math.max(stepsCompleted.length,1);
+  if(stepsCompleted.length===0){mood.className='mood g';mood.textContent='+';}
+  else if(r>=.7){mood.className='mood g';mood.textContent='+';}
+  else if(r>=.4){mood.className='mood y';mood.textContent='~';}
+  else{mood.className='mood r';mood.textContent='-';}
+
+  const da=document.getElementById('dialog-area');
+  da.innerHTML='';
+
+  const lbl=document.createElement('div');
+  lbl.className='step-lbl';
+  lbl.textContent=`Шаг ${curStep+1} из ${sim.steps.length}`;
+  da.appendChild(lbl);
+
+  if(step.hint){
+    const h=document.createElement('div');
+    h.className='al-hint';
+    h.innerHTML=`<img class="al-av" src="${ALEXEY}" alt="Алексей"><div class="al-body"><div class="al-name">Алексей — HR-консультант</div>${step.hint}</div>`;
+    da.appendChild(h);
+    requestAnimationFrame(()=>setTimeout(()=>h.classList.add('vis'),80));
+  }
+  const msg=document.createElement('div');
+  msg.className='cand-msg';
+  msg.innerHTML=`<div class="cand-bubble">${step.candidate}</div><img class="cand-av" src="${CAV[curSim]}" alt="Кандидат">`;
+  da.appendChild(msg);
+  requestAnimationFrame(()=>setTimeout(()=>msg.classList.add('vis'),step.hint?250:80));
+
+  const al=document.getElementById('ans-list');
+  al.innerHTML='';
+  step.answers.forEach((ans,i)=>{
+    const btn=document.createElement('button');
+    btn.className='ans-btn';
+    btn.innerHTML=`<span class="num">${i+1}</span><span>${ans.text}</span>`;
+    btn.onclick=()=>selectAnswer(i);
+    al.appendChild(btn);
+  });
+  document.getElementById('answers-area').style.opacity='1';
+  document.getElementById('answers-area').style.pointerEvents='auto';
+}
+
+function selectAnswer(idx){
+  const sim=SIMS[curSim];
+  const step=sim.steps[curStep];
+  const ans=step.answers[idx];
+  const overlay=document.getElementById('fb-overlay');
+  const tag=document.getElementById('fb-tag');
+
+  if(ans.correct){
+    tag.className='fb-tag ok';
+    tag.innerHTML=`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8l4 4 6-7"/></svg><span>Верный выбор</span>`;
+  } else {
+    const cls=ans.cls==='warn'?'warn':'err';
+    tag.className='fb-tag '+cls;
+    tag.innerHTML=`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>${ans.cls==='warn'?'Неоптимально':'Не верно'}</span>`;
+  }
+  document.getElementById('fb-chosen').textContent=`"${ans.text}"`;
+  document.getElementById('fb-text').textContent=ans.fb;
+
+  const actions=document.getElementById('fb-actions');
+  actions.innerHTML='';
+  const isLast=curStep===sim.steps.length-1;
+
+  if(ans.correct){
+    const nb=document.createElement('button');
+    nb.className='fb-next';
+    nb.textContent=isLast?'Посмотреть итог':'Следующий шаг';
+    nb.onclick=()=>{closeFb();if(isLast){nextStep(true);showResult();}else{nextStep(true);}};
+    actions.appendChild(nb);
+  } else {
+    const rb=document.createElement('button');
+    rb.className='fb-retry';
+    rb.textContent='Попробовать другой вариант';
+    rb.onclick=()=>closeFb();
+    const sb=document.createElement('button');
+    sb.className='fb-next';
+    sb.textContent=isLast?'Завершить симулятор':'Перейти к следующему шагу';
+    sb.onclick=()=>{closeFb();if(isLast){nextStep(false);showResult();}else{nextStep(false);}};
+    actions.appendChild(rb);
+    actions.appendChild(sb);
+  }
+  overlay.classList.add('vis');
+  document.getElementById('answers-area').style.opacity='0.4';
+  document.getElementById('answers-area').style.pointerEvents='none';
+}
+
+function closeFb(){
+  document.getElementById('fb-overlay').classList.remove('vis');
+  document.getElementById('answers-area').style.opacity='1';
+  document.getElementById('answers-area').style.pointerEvents='auto';
+}
+
+function nextStep(ok){
+  stepsCompleted.push(ok);
+  if(ok) correctCount++;
+  curStep++;
+  renderStep();
+}
+
+function showResult(){
+  const sim=SIMS[curSim];
+  document.getElementById('simulator').className='';document.getElementById('simulator').style.display='none';
+  const rs=document.getElementById('result-screen');rs.style.display='flex';rs.className='on';
+  document.getElementById('res-title').textContent=sim.resultTitle;
+  document.getElementById('res-sub').textContent=sim.resultSub;
+  document.getElementById('res-score-val').textContent=correctCount;
+  document.getElementById('res-correct-list').innerHTML=sim.correctItems.map(t=>`<li>${t}</li>`).join('');
+  document.getElementById('res-key').innerHTML=`<b>Ключевой принцип:</b> ${sim.key}`;
+}
+</script>
+</body>
+</html>
